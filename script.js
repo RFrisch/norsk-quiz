@@ -5,10 +5,10 @@ const QUESTIONS_PER_CATEGORY = 10;
 // State
 let currentPage = 0;
 let selectedQuestions = {};
-let allAnswersVisible = false;
 
 // DOM Elements
 const categoriesContainer = document.getElementById('categories-container');
+const categoryNav = document.getElementById('categoryNav');
 const refreshAllBtn = document.getElementById('refreshAll');
 const showAllAnswersBtn = document.getElementById('showAllAnswers');
 const hideAllAnswersBtn = document.getElementById('hideAllAnswers');
@@ -50,20 +50,62 @@ function getCurrentPageCategories() {
     return quizData.categories.slice(start, end);
 }
 
+// Render category navigation
+function renderCategoryNav() {
+    const totalPages = getTotalPages();
+    const currentCategories = getCurrentPageCategories();
+
+    let html = '<span class="category-nav-label">Kategorier:</span>';
+
+    // Show all categories, highlight current page ones
+    quizData.categories.forEach((cat, index) => {
+        const pageIndex = Math.floor(index / CATEGORIES_PER_PAGE);
+        const isActive = pageIndex === currentPage;
+        html += `<button class="category-chip ${isActive ? '' : 'inactive'}" onclick="goToCategory('${cat.id}')">${cat.icon} ${cat.name}</button>`;
+    });
+
+    // Add page navigation
+    html += `
+        <div class="page-nav-compact">
+            <button onclick="goToPrevPage()" ${currentPage === 0 ? 'disabled' : ''}>←</button>
+            <span>${currentPage + 1}/${totalPages}</span>
+            <button onclick="goToNextPage()" ${currentPage >= totalPages - 1 ? 'disabled' : ''}>→</button>
+        </div>
+    `;
+
+    categoryNav.innerHTML = html;
+}
+
+// Go to a specific category
+function goToCategory(categoryId) {
+    const index = quizData.categories.findIndex(c => c.id === categoryId);
+    if (index !== -1) {
+        const targetPage = Math.floor(index / CATEGORIES_PER_PAGE);
+        if (targetPage !== currentPage) {
+            currentPage = targetPage;
+            renderCategories();
+            renderCategoryNav();
+        }
+        // Scroll to the category
+        setTimeout(() => {
+            const element = document.querySelector(`[data-category-id="${categoryId}"]`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 100);
+    }
+}
+
 // Render a single question
 function renderQuestion(question, index, categoryId) {
     const questionId = `${categoryId}-q${index}`;
     return `
         <div class="question-item" data-question-id="${questionId}">
-            <div class="question-text">
-                <span class="question-number">${index + 1}</span>
-                ${question.q}
-            </div>
-            <button class="toggle-answer" onclick="toggleAnswer('${questionId}')">
-                Vis svar
-            </button>
+            <span class="question-number">${index + 1}</span>
+            <span class="question-text">${question.q}</span>
+            <button class="toggle-answer" onclick="toggleAnswer('${questionId}')">Vis</button>
             <div class="answer" id="answer-${questionId}">
-                <strong>Svar:</strong> ${question.a}
+                ${question.a}
             </div>
         </div>
     `;
@@ -82,12 +124,8 @@ function renderCategory(category) {
                     ${category.name}
                 </h2>
                 <div class="category-controls">
-                    <button class="btn btn-small" onclick="refreshCategory('${category.id}')">
-                        ↻ Nye
-                    </button>
-                    <button class="btn btn-small" onclick="toggleCategoryAnswers('${category.id}')">
-                        👁 Vis alle
-                    </button>
+                    <button class="btn" onclick="refreshCategory('${category.id}')">↻</button>
+                    <button class="btn" onclick="toggleCategoryAnswers('${category.id}')">👁</button>
                 </div>
             </div>
             <div class="questions-list">
@@ -101,15 +139,7 @@ function renderCategory(category) {
 function renderCategories() {
     const categories = getCurrentPageCategories();
     categoriesContainer.innerHTML = categories.map(cat => renderCategory(cat)).join('');
-    updatePagination();
-}
-
-// Update pagination controls
-function updatePagination() {
-    const totalPages = getTotalPages();
-    pageInfo.textContent = `Side ${currentPage + 1} av ${totalPages}`;
-    prevPageBtn.disabled = currentPage === 0;
-    nextPageBtn.disabled = currentPage >= totalPages - 1;
+    renderCategoryNav();
 }
 
 // Toggle single answer visibility
@@ -119,11 +149,11 @@ function toggleAnswer(questionId) {
 
     if (answerEl.classList.contains('visible')) {
         answerEl.classList.remove('visible');
-        toggleBtn.textContent = 'Vis svar';
+        toggleBtn.textContent = 'Vis';
         toggleBtn.classList.remove('active');
     } else {
         answerEl.classList.add('visible');
-        toggleBtn.textContent = 'Skjul svar';
+        toggleBtn.textContent = 'Skjul';
         toggleBtn.classList.add('active');
     }
 }
@@ -139,11 +169,11 @@ function toggleCategoryAnswers(categoryId) {
     answers.forEach((answer, i) => {
         if (allVisible) {
             answer.classList.remove('visible');
-            buttons[i].textContent = 'Vis svar';
+            buttons[i].textContent = 'Vis';
             buttons[i].classList.remove('active');
         } else {
             answer.classList.add('visible');
-            buttons[i].textContent = 'Skjul svar';
+            buttons[i].textContent = 'Skjul';
             buttons[i].classList.add('active');
         }
     });
@@ -171,7 +201,7 @@ function showAllAnswers() {
 
     answers.forEach((answer, i) => {
         answer.classList.add('visible');
-        buttons[i].textContent = 'Skjul svar';
+        buttons[i].textContent = 'Skjul';
         buttons[i].classList.add('active');
     });
 }
@@ -183,7 +213,7 @@ function hideAllAnswers() {
 
     answers.forEach((answer, i) => {
         answer.classList.remove('visible');
-        buttons[i].textContent = 'Vis svar';
+        buttons[i].textContent = 'Vis';
         buttons[i].classList.remove('active');
     });
 }
