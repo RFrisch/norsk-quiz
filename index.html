@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norsk Quiz - Test Din Kunnskap</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>🇳🇴 Norsk Quiz</h1>
+            <p class="tagline">Test din kunnskap om Norge</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="controls">
+            <button id="refreshAll" class="btn btn-primary">
+                <span class="icon">↻</span> Generer Nye Spørsmål
+            </button>
+            <button id="showAllAnswers" class="btn btn-secondary">
+                <span class="icon">👁</span> Vis Alle Svar
+            </button>
+            <button id="hideAllAnswers" class="btn btn-secondary">
+                <span class="icon">🙈</span> Skjul Alle Svar
+            </button>
+        </div>
+
+        <div id="categories-container" class="categories-container">
+            <!-- Categories will be inserted here by JavaScript -->
+        </div>
+
+        <div class="pagination">
+            <button id="prevPage" class="btn btn-nav" disabled>← Forrige</button>
+            <span id="pageInfo" class="page-info">Side 1 av 2</span>
+            <button id="nextPage" class="btn btn-nav">Neste →</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2024 Norsk Quiz | Laget med ❤️ for Norge</p>
+    </footer>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
